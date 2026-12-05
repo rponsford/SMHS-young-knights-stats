@@ -55,6 +55,7 @@
   .yk h1, .yk h2, .yk h3, .yk p { margin: 0; }
   .yk-head { display: grid; gap: var(--cds-gap-xs); }
   .yk-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); text-wrap: balance; }
+  .yk-logo { display: block; width: 100%; max-width: 26rem; height: auto; background: #fff; border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); box-sizing: border-box; margin-bottom: var(--cds-gap-sm); }
   .yk-titlerow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--cds-gap-sm); }
   .yk-empty { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); color: var(--color-fg-muted); }
   .yk-take { color: var(--color-fg-muted); max-width: 72ch; font-variant-numeric: tabular-nums; }
@@ -130,6 +131,7 @@
 
 <div class="yk">
   <header class="yk-head">
+    <img class="yk-logo" src="assets/smhs-logo.png" alt="San Marcos High School, Home of the Fighting Knights" width="1000" height="255">
     <div class="yk-titlerow">
       <h1 id="title">Young Knights Frosh</h1>
       <select class="yk-select" id="season-pick" aria-label="Season"></select>
