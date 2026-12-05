@@ -55,6 +55,8 @@
   .yk h1, .yk h2, .yk h3, .yk p { margin: 0; }
   .yk-head { display: grid; gap: var(--cds-gap-xs); }
   .yk-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); text-wrap: balance; }
+  .yk-titlerow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--cds-gap-sm); }
+  .yk-empty { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); color: var(--color-fg-muted); }
   .yk-take { color: var(--color-fg-muted); max-width: 72ch; font-variant-numeric: tabular-nums; }
   .yk-take b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
   .yk-tabs { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); }
@@ -112,7 +114,6 @@
   .yk-rows tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--color-fg); }
   .yk td.w { color: var(--color-ok); font-weight: var(--cds-font-weight-medium); }
   .yk td.lo { color: var(--color-bad); font-weight: var(--cds-font-weight-medium); }
-  .yk td.weak { color: var(--color-bad); }
   .yk-select { max-width: 100%; min-width: 0; font: inherit; padding: var(--cds-pad-xs) var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); }
   .yk-statline { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); }
   .yk-stat { display: grid; gap: 2px; }
@@ -129,9 +130,14 @@
 
 <div class="yk">
   <header class="yk-head">
-    <h1 id="title">Young Knights Frosh, Fall 2026</h1>
+    <div class="yk-titlerow">
+      <h1 id="title">Young Knights Frosh</h1>
+      <select class="yk-select" id="season-pick" aria-label="Season"></select>
+    </div>
     <p class="yk-take" id="takeaway"><span class="dash-skeleton">—</span></p>
   </header>
+
+  <p class="yk-empty" id="empty" hidden>No games yet this season. Stats will appear here after the first game.</p>
 
   <nav class="yk-tabs" role="tablist" aria-label="Dashboard pages">
     <button class="yk-tab" role="tab" id="tab-team" data-page="team" aria-selected="true">Team</button>
@@ -303,7 +309,7 @@
   <section class="yk-page" id="players" role="tabpanel" aria-labelledby="tab-players" hidden>
     <div class="yk-card" id="leaderboard">
       <h2>Season stats</h2>
-      <p class="yk-note">Tap a column to sort, or a player to see their game-by-game numbers. Red marks a shooting % under 40% on 10 or more attempts.</p>
+      <p class="yk-note">Tap a column to sort, or a player to see their game-by-game numbers.</p>
       <div class="yk-tablewrap tall">
         <table class="yk-rows" id="players-table" data-source="players" data-row-key="player">
           <thead><tr>
@@ -694,12 +700,13 @@ dash.calc('results', {
     ts_pct: (v) => (v == null ? '–' : pct(v)), ast_to: (v) => (v == null ? '–' : two(v)), plus_minus: (v) => signedInt(v),
   };
   const attempts = { fg_pct: 'fga', tp_pct: 'tpa', ft_pct: 'fta' };
-  let sortKey = 'ppg';
-  let sortDir = -1;
+  let sortKey = 'jersey';
+  let sortDir = 1;
 
   function playersRows() { return get('players').data.slice(); }
+  const byJersey = (a, b) => String(a.jersey ?? '').localeCompare(String(b.jersey ?? ''), 'en', { numeric: true });
   function selectedPlayer() {
-    const ps = playersRows().sort((a, b) => b.pts - a.pts);
+    const ps = playersRows().sort(byJersey);
     const p = dash.params().player;
     return ps.find((x) => x.player === p) || ps[0];
   }
@@ -714,7 +721,7 @@ dash.calc('results', {
       th.replaceChildren(b);
       b.addEventListener('click', () => {
         const k = th.dataset.field;
-        if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = k === 'player' ? 1 : -1; }
+        if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = k === 'player' || k === 'jersey' ? 1 : -1; }
         drawPlayersTable();
       });
     });
@@ -744,7 +751,6 @@ dash.calc('results', {
         const td = document.createElement('td');
         td.textContent = colFmt[f](r[f]);
         if (f === 'player') td.className = 'l name';
-        if (attempts[f] && r[attempts[f]] >= 10 && r[f] < 0.4) td.classList.add('weak');
         return td;
       }));
       return tr;
@@ -805,7 +811,7 @@ dash.calc('results', {
   function drawPlayerCard(el) {
     const p = selectedPlayer();
     if (!p) return;
-    picker.replaceChildren(...playersRows().sort((a, b) => b.pts - a.pts).map((r) => new Option(`${r.player} (#${r.jersey})`, r.player)));
+    picker.replaceChildren(...playersRows().sort(byJersey).map((r) => new Option(`${r.player} (#${r.jersey})`, r.player)));
     picker.value = p.player;
     const where = `player=${encodeURIComponent(p.player)}`;
     const stats = [['ppg', 'PPG', one], ['rpg', 'RPG', one], ['apg', 'APG', one], ['fg_pct', 'FG%', (v) => (v == null ? '–' : pct(v))], ['ft_pct', 'FT%', (v) => (v == null ? '–' : pct(v))], ['plus_minus', '+/-', signedInt]];
@@ -901,7 +907,7 @@ dash.calc('results', {
       tx(' through '), mk('team', 'games', null, t.games), tx(' games, outscoring opponents by '), mk('team', 'margin', null, one(t.margin)),
       tx(' points a game. Biggest edge: ' + best.factor.toLowerCase() + ' ('), mk('factors', 'yk', `key=${best.key}`, pct(best.yk)),
       tx(' vs '), mk('factors', 'opp', `key=${best.key}`, pct(best.opp)), tx(').')];
-    if (t.ft_pct < 0.65) parts.push(tx(' Biggest concern: free throws at '), mk('team', 'ft_pct', null, pct(t.ft_pct)), tx('.'));
+    if (t.ft_pct < 0.65) parts.push(tx(' Area to work on: free throws at '), mk('team', 'ft_pct', null, pct(t.ft_pct)), tx('.'));
     el.replaceChildren(...parts);
   }
 
@@ -922,7 +928,19 @@ dash.calc('results', {
 
   // ---------- main draw ----------
   function chartEl(name) { return root.querySelector(`[data-chart="${name}"]`); }
+  const seasonPick = root.querySelector('#season-pick');
+  seasonPick.replaceChildren(...dash.seasons.map((x) => new Option(x.label, x.id, false, x.id === dash.season.id)));
+  seasonPick.addEventListener('change', () => dash.setSeason(seasonPick.value));
+  root.querySelector('#title').textContent = 'Young Knights Frosh, ' + dash.season.label;
+  document.title = 'Young Knights Frosh, ' + dash.season.label;
+  function isEmpty() { return ok('games') && get('games').data.length === 0; }
   function draw() {
+    const empty = isEmpty();
+    root.querySelector('#empty').hidden = !empty;
+    root.querySelector('.yk-tabs').hidden = empty;
+    root.querySelector('#takeaway').hidden = empty;
+    if (empty) { pages.forEach((p) => { root.querySelector('#' + p).hidden = true; }); return; }
+    if (root.querySelector('#' + current).hidden) root.querySelector('#' + current).hidden = false;
     drawTakeaway();
     if (current === 'team') drawTeam();
     if (current === 'games') {

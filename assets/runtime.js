@@ -1,7 +1,14 @@
 /* Minimal data runtime for the Young Knights dashboard.
    Loads the CSVs in /data, runs the page's calculations, and redraws on data, filter or width changes. */
 window.dash = (() => {
-  const sources = { game_log: 'data/game_log.csv', games: 'data/games.csv' };
+  // Seasons: data/<season>/games.csv and game_log.csv. ?season=<id> picks one; otherwise the season marked default.
+  const SEASONS = [
+    { id: 'winter-2026-27', label: 'Winter 2026–27' },
+    { id: 'fall-2026', label: 'Fall 2026' },
+  ];
+  const asked = new URLSearchParams(location.search).get('season');
+  const season = SEASONS.find((x) => x.id === asked) || SEASONS[0];
+  const sources = { game_log: `data/${season.id}/game_log.csv`, games: `data/${season.id}/games.csv` };
   const store = {};
   const calcs = [];
   const subs = [];
@@ -46,6 +53,9 @@ window.dash = (() => {
   return {
     data,
     colors,
+    seasons: SEASONS,
+    season,
+    setSeason: (id) => { const u = new URL(location.href); u.searchParams.set('season', id); location.href = u.toString(); },
     calc: (id, { inputs, fn }) => calcs.push({ id, inputs, fn }),
     loader: () => {},
     onData: (fn) => { subs.push(fn); fn(); },
