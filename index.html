@@ -201,18 +201,22 @@
 
       <div class="yk-card" id="per-game-compare">
         <h2>Per game, us vs. opponents</h2>
-        <p class="yk-note">Season averages per game.</p>
+        <p class="yk-note">Season averages per game. GameChanger doesn’t record opponent assists, so that cell stays blank.</p>
         <div class="yk-tablewrap">
           <table>
             <thead><tr><th class="l">Stat</th><th>Young Knights</th><th>Opponents</th></tr></thead>
             <tbody>
               <tr><td class="l">Points</td><td data-source="compare" data-field="yk" data-where="key=pts">—</td><td data-source="compare" data-field="opp" data-where="key=pts">—</td></tr>
-              <tr><td class="l">Rebounds</td><td data-source="compare" data-field="yk" data-where="key=reb">—</td><td data-source="compare" data-field="opp" data-where="key=reb">—</td></tr>
+              <tr><td class="l">Assists</td><td data-source="compare" data-field="yk" data-where="key=ast">—</td><td data-source="compare" data-field="opp" data-where="key=ast">—</td></tr>
+              <tr><td class="l">Total rebounds</td><td data-source="compare" data-field="yk" data-where="key=reb">—</td><td data-source="compare" data-field="opp" data-where="key=reb">—</td></tr>
               <tr><td class="l">Offensive rebounds</td><td data-source="compare" data-field="yk" data-where="key=orb">—</td><td data-source="compare" data-field="opp" data-where="key=orb">—</td></tr>
-              <tr><td class="l">Turnovers</td><td data-source="compare" data-field="yk" data-where="key=to">—</td><td data-source="compare" data-field="opp" data-where="key=to">—</td></tr>
-              <tr><td class="l">Fouls</td><td data-source="compare" data-field="yk" data-where="key=pf">—</td><td data-source="compare" data-field="opp" data-where="key=pf">—</td></tr>
+              <tr><td class="l">Defensive rebounds</td><td data-source="compare" data-field="yk" data-where="key=drb">—</td><td data-source="compare" data-field="opp" data-where="key=drb">—</td></tr>
+              <tr><td class="l">3-point attempts</td><td data-source="compare" data-field="yk" data-where="key=tpa">—</td><td data-source="compare" data-field="opp" data-where="key=tpa">—</td></tr>
               <tr><td class="l">3-point %</td><td data-source="compare" data-field="yk" data-where="key=tp_pct">—</td><td data-source="compare" data-field="opp" data-where="key=tp_pct">—</td></tr>
+              <tr><td class="l">Free throw attempts</td><td data-source="compare" data-field="yk" data-where="key=fta">—</td><td data-source="compare" data-field="opp" data-where="key=fta">—</td></tr>
               <tr><td class="l">Free throw %</td><td data-source="compare" data-field="yk" data-where="key=ft_pct">—</td><td data-source="compare" data-field="opp" data-where="key=ft_pct">—</td></tr>
+              <tr><td class="l">Fouls</td><td data-source="compare" data-field="yk" data-where="key=pf">—</td><td data-source="compare" data-field="opp" data-where="key=pf">—</td></tr>
+              <tr><td class="l">Turnovers</td><td data-source="compare" data-field="yk" data-where="key=to">—</td><td data-source="compare" data-field="opp" data-where="key=to">—</td></tr>
             </tbody>
           </table>
         </div>
@@ -412,19 +416,23 @@ dash.calc('factors', {
 dash.calc('compare', {
   inputs: ['games'],
   title: 'Per-game comparison',
-  description: 'Our per-game averages beside our opponents’, plus 3-point and free throw percentages for the season.',
+  description: 'Our per-game averages beside our opponents’: points, assists, rebounds (total, offensive, defensive), 3-point and free throw attempts with season percentages, fouls and turnovers. Opponent assists aren’t recorded.',
   fn: (games) => {
     const s = (k) => games.reduce((t, g) => t + Number(g[k]), 0);
     const n = games.length;
     const avg = (k) => ({ yk: s('yk_' + k) / n, opp: s('opp_' + k) / n });
     return [
       Object.assign({ key: 'pts', stat: 'Points' }, avg('pts')),
-      Object.assign({ key: 'reb', stat: 'Rebounds' }, avg('reb')),
+      { key: 'ast', stat: 'Assists', yk: s('yk_ast') / n, opp: null },
+      Object.assign({ key: 'reb', stat: 'Total rebounds' }, avg('reb')),
       Object.assign({ key: 'orb', stat: 'Offensive rebounds' }, avg('orb')),
-      Object.assign({ key: 'to', stat: 'Turnovers' }, avg('to')),
-      Object.assign({ key: 'pf', stat: 'Fouls' }, avg('pf')),
+      Object.assign({ key: 'drb', stat: 'Defensive rebounds' }, avg('drb')),
+      Object.assign({ key: 'tpa', stat: '3-point attempts' }, avg('tpa')),
       { key: 'tp_pct', stat: '3-point %', yk: s('yk_tpm') / s('yk_tpa'), opp: s('opp_tpm') / s('opp_tpa') },
+      Object.assign({ key: 'fta', stat: 'Free throw attempts' }, avg('fta')),
       { key: 'ft_pct', stat: 'Free throw %', yk: s('yk_ftm') / s('yk_fta'), opp: s('opp_ftm') / s('opp_fta') },
+      Object.assign({ key: 'pf', stat: 'Fouls' }, avg('pf')),
+      Object.assign({ key: 'to', stat: 'Turnovers' }, avg('to')),
     ];
   },
 });
@@ -883,7 +891,7 @@ dash.calc('results', {
     }
     if (ok('compare')) {
       get('compare').data.forEach((r) => {
-        const f = r.key.endsWith('_pct') ? pct : one;
+        const f = (v) => (v == null || !isFinite(v) ? '—' : r.key.endsWith('_pct') ? pct(v) : one(v));
         setText(`[data-source="compare"][data-field="yk"][data-where="key=${r.key}"]`, f(r.yk));
         setText(`[data-source="compare"][data-field="opp"][data-where="key=${r.key}"]`, f(r.opp));
       });
