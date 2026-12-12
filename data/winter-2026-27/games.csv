@@ -1,7 +1,7 @@
-game,date,opponent,home_away,yk_pts,opp_pts,yk_pf,yk_fgm,yk_fga,yk_tpm,yk_tpa,yk_ftm,yk_fta,yk_to,yk_orb,yk_drb,yk_reb,yk_ast,yk_stl,yk_blk,opp_pf,opp_fgm,opp_fga,opp_tpm,opp_tpa,opp_ftm,opp_fta,opp_to,opp_orb,opp_drb,opp_reb,yk_h1,yk_h2,opp_h1,opp_h2
-1,2026-12-03,Patrick Henry Freshmen,Home,71,50,14,26,62,6,21,13,22,16,19,20,39,16,14,0,12,19,44,4,16,8,18,23,9,17,26,39,32,26,24
-2,2026-12-04,Santa Fe Christian Freshman Eagles,Away,79,51,5,36,61,5,15,2,4,6,14,29,43,24,9,3,4,18,54,4,16,2,6,15,11,10,21,,,,
-3,2026-12-05,Mission Bay Freshmen Buccaneers,Home,69,39,13,27,58,3,13,12,20,18,16,17,33,16,19,2,14,13,40,5,22,8,13,26,7,14,21,37,32,18,21
-4,2026-12-07,La Costa Canyon Freshman Mavericks,Home,49,61,13,18,47,1,12,12,20,16,9,17,26,9,10,3,12,25,59,4,19,7,20,19,17,21,38,25,24,27,34
-5,2026-12-08,Rancho Buena Vista Freshman Longhorns,Away,74,32,13,30,49,7,14,7,12,14,9,18,27,21,7,5,10,10,33,2,12,6,18,17,8,9,17,48,26,11,21
-6,2026-12-11,Santa Fe Christian Freshman Eagles,Home,82,55,15,33,49,4,8,12,18,14,6,20,26,21,11,1,14,18,45,7,18,12,18,17,6,9,15,45,37,25,30
+game,date,opponent,home_away,yk_pts,opp_pts,yk_pf,yk_fgm,yk_fga,yk_tpm,yk_tpa,yk_ftm,yk_fta,yk_to,yk_orb,yk_drb,yk_reb,yk_ast,yk_stl,yk_blk,opp_pf,opp_fgm,opp_fga,opp_tpm,opp_tpa,opp_ftm,opp_fta,opp_to,opp_orb,opp_drb,opp_reb,yk_h1,yk_h2,opp_h1,opp_h2,yk_q1,yk_q2,yk_q3,yk_q4,opp_q1,opp_q2,opp_q3,opp_q4
+1,2026-12-03,Patrick Henry Freshmen,Home,71,50,14,26,62,6,21,13,22,16,19,20,39,16,14,0,12,19,44,4,16,8,18,23,9,17,26,39,32,26,24,,,,,,,,
+2,2026-12-04,Santa Fe Christian Freshman Eagles,Away,79,51,5,36,61,5,15,2,4,6,14,29,43,24,9,3,4,18,54,4,16,2,6,15,11,10,21,,,,,,,,,,,,
+3,2026-12-05,Mission Bay Freshmen Buccaneers,Home,69,39,13,27,58,3,13,12,20,18,16,17,33,16,19,2,14,13,40,5,22,8,13,26,7,14,21,37,32,18,21,,,,,,,,
+4,2026-12-07,La Costa Canyon Freshman Mavericks,Home,49,61,13,18,47,1,12,12,20,16,9,17,26,9,10,3,12,25,59,4,19,7,20,19,17,21,38,25,24,27,34,14,11,17,7,18,9,26,8
+5,2026-12-08,Rancho Buena Vista Freshman Longhorns,Away,74,32,13,30,49,7,14,7,12,14,9,18,27,21,7,5,10,10,33,2,12,6,18,17,8,9,17,48,26,11,21,23,25,19,7,6,5,17,4
+6,2026-12-11,Santa Fe Christian Freshman Eagles,Home,82,55,15,33,49,4,8,12,18,14,6,20,26,21,11,1,14,18,45,7,18,12,18,17,6,9,15,45,37,25,30,26,19,15,22,11,14,13,17
