@@ -113,6 +113,18 @@
   .yk-rows tr[data-key]:hover td { background: var(--cds-chart-grid); }
   .yk-rows tr.sel td { background: var(--cds-chart-grid); }
   .yk-rows tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--color-fg); }
+  /* Keep the name column in view when a table scrolls sideways */
+  .yk table thead th { z-index: 2; }
+  .yk table th:first-child, .yk table td:first-child { position: sticky; left: 0; z-index: 1; background: var(--color-panel); box-shadow: inset -1px 0 0 var(--color-border-line); }
+  .yk table thead th:first-child { z-index: 3; }
+  .yk tr.yk-total td:first-child { background: var(--cds-chart-grid); }
+  .yk-rows tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--color-fg), inset -1px 0 0 var(--color-border-line); }
+  #players-table th:first-child, #players-table td:first-child { width: 2.5rem; min-width: 2.5rem; max-width: 2.5rem; box-sizing: border-box; box-shadow: none; }
+  #players-table tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--color-fg); }
+  #players-table th:nth-child(2), #players-table td:nth-child(2) { position: sticky; left: 2.5rem; z-index: 1; background: var(--color-panel); box-shadow: inset -1px 0 0 var(--color-border-line); }
+  #players-table thead th:nth-child(2) { z-index: 3; }
+  .yk-rows tr[data-key]:hover td, .yk-rows tr.sel td { background: var(--cds-chart-grid); }
+  #players-table tr[data-key]:hover td, #players-table tr.sel td { background: var(--cds-chart-grid); }
   .yk td.w { color: var(--color-ok); font-weight: var(--cds-font-weight-medium); }
   .yk td.lo { color: var(--color-bad); font-weight: var(--cds-font-weight-medium); }
   .yk-select { max-width: 100%; min-width: 0; font: inherit; padding: var(--cds-pad-xs) var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); }
