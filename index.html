@@ -312,8 +312,8 @@
       <div class="yk-tablewrap">
         <table id="box-table" data-source="game_log" data-row-key="game,player">
           <thead><tr>
-            <th class="l" data-field="player">Player</th><th data-field="pts">PTS</th><th data-field="fgm">FGM</th><th data-field="fga">FGA</th>
-            <th data-field="tpm">3PM</th><th data-field="tpa">3PA</th><th data-field="ftm">FTM</th><th data-field="fta">FTA</th>
+            <th class="l" data-field="player">Player</th><th data-field="pts">PTS</th><th data-field="fgm">FGM</th><th data-field="fga">FGA</th><th data-field="fg_pct">FG%</th>
+            <th data-field="tpm">3PM</th><th data-field="tpa">3PA</th><th data-field="tp_pct">3P%</th><th data-field="ftm">FTM</th><th data-field="fta">FTA</th><th data-field="ft_pct">FT%</th>
             <th data-field="orb">ORB</th><th data-field="drb">DRB</th><th data-field="reb">REB</th><th data-field="ast">AST</th>
             <th data-field="stl">STL</th><th data-field="blk">BLK</th><th data-field="to">TO</th><th data-field="pf">PF</th><th data-field="plus_minus">+/-</th>
           </tr></thead>
@@ -697,10 +697,12 @@ dash.calc('results', {
     if (!ok('game_log')) { tbody.replaceChildren(); return; }
     const rows = get('game_log').data.filter((r) => String(r.game) === String(g.game))
       .sort((a, b) => (a.player === 'Unassigned') - (b.player === 'Unassigned') || b.pts - a.pts);
-    const cols = ['pts', 'fgm', 'fga', 'tpm', 'tpa', 'ftm', 'fta', 'orb', 'drb', 'reb', 'ast', 'stl', 'blk', 'to', 'pf', 'plus_minus'];
-    const total = mkRow([td('Team totals', 'l name'), ...cols.map((c) => td(c === 'plus_minus' ? '' : d3.sum(rows, (r) => +r[c])))], 'yk-total');
+    const cols = ['pts', 'fgm', 'fga', 'fg_pct', 'tpm', 'tpa', 'tp_pct', 'ftm', 'fta', 'ft_pct', 'orb', 'drb', 'reb', 'ast', 'stl', 'blk', 'to', 'pf', 'plus_minus'];
+    const PCT = { fg_pct: ['fgm', 'fga'], tp_pct: ['tpm', 'tpa'], ft_pct: ['ftm', 'fta'] };
+    const shotPct = (rs, c) => { const m = d3.sum(rs, (r) => +r[PCT[c][0]]); const a = d3.sum(rs, (r) => +r[PCT[c][1]]); return a ? pct(m / a) : '–'; };
+    const total = mkRow([td('Team totals', 'l name'), ...cols.map((c) => td(c === 'plus_minus' ? '' : PCT[c] ? shotPct(rows, c) : d3.sum(rows, (r) => +r[c])))], 'yk-total');
     tbody.replaceChildren(total, ...rows.map((r) => {
-      const tr = mkRow([td(r.player, 'l name'), ...cols.map((c) => td(r[c]))]);
+      const tr = mkRow([td(r.player, 'l name'), ...cols.map((c) => td(PCT[c] ? shotPct([r], c) : r[c]))]);
       tr.dataset.key = `${encodeURIComponent(r.game)},${encodeURIComponent(r.player)}`;
       return tr;
     }));
